@@ -7,6 +7,12 @@ a portrait photo of a woman with long (blonde:0) hair
 a wooden table with (a red apple:-1) and (a blue ceramic cup:2)
 ```
 
+![Weight sweep](docs/weight-sweep.jpg)
+
+*One phrase reweighted, everything else held fixed — same prompt, same seed, same Krea-2-Turbo
+checkpoint. The apple survives at `0.5` and dominates at `1.8`; from `0` downwards it is gone and the
+scene recomposes around what is left.*
+
 Three notations work, so prompts carry over from ComfyUI/A1111 and from InvokeAI's Stable Diffusion
 prompt boxes alike:
 
@@ -55,6 +61,15 @@ way compel scales CLIP embeddings does nothing. The effect has to happen in the 
 | below `-1` | diminishing returns; for discrete objects it mostly perturbs the rest of the scene |
 | `1.8` | emphasised |
 
+Weights are independent, so several phrases can move in opposite directions in one prompt:
+
+![Two weights at once](docs/combined-weights.jpg)
+
+Styles respond too, though more gradually than objects — here only `an oil painting` is weighted,
+while `thick impasto brushstrokes` stays neutral and keeps the result painterly:
+
+![Style weighting](docs/style-weighting.jpg)
+
 `Prompt Weight Strength` on the denoise node scales the whole effect. `0` disables it entirely.
 Above `1` it pushes weight-0 phrases into the subtractive range — `(x:0)` at strength 2 is exactly
 `(x:-1)` at strength 1.
@@ -65,6 +80,10 @@ Weights are clamped to `[-2, 3]`; anything outside is left as literal text.
 
 - Parentheses **not** followed by a weight are ordinary prose and stay untouched:
   `a red apple (a rare heirloom variety)` is unaffected.
+
+  ![Literal parentheses](docs/literal-parentheses.jpg)
+
+  *Identical by design: with `Token Weighting` off and on, the same prompt yields the same image.*
 - `\(` and `\)` escape literal parentheses.
 - Newlines and repeated spaces are preserved byte-for-byte. (compel's parser collapses them, which is
   one reason this pack does not reuse it.)
